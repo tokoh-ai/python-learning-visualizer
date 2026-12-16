@@ -1,0 +1,130 @@
+{
+  "name": "python-learning-visualizer",
+  "displayName": "Python Learning Visualizer",
+  "description": "%description%",
+  "version": "2.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "publisher": "local-learning-tools",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Education",
+    "Visualization"
+  ],
+  "main": "./out/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "pythonLearningVisualizer.start",
+        "title": "%start%",
+        "category": "Python Learning Visualizer",
+        "icon": "$(play-circle)",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "pythonLearningVisualizer.start",
+          "when": "resourceLangId == python && resourceScheme == file && isWorkspaceTrusted",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "pythonLearningVisualizer.start",
+          "when": "editorLangId == python && isWorkspaceTrusted",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Python Learning Visualizer",
+      "properties": {
+        "pythonLearningVisualizer.interpreter": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "%interpreter%"
+        },
+        "pythonLearningVisualizer.codeLens": {
+          "type": "boolean",
+          "default": false,
+          "description": "%lens%"
+        },
+        "pythonLearningVisualizer.panel": {
+          "type": "string",
+          "enum": [
+            "active",
+            "beside"
+          ],
+          "default": "active",
+          "description": "%panel%"
+        },
+        "pythonLearningVisualizer.layout": {
+          "type": "string",
+          "enum": ["code", "below", "split"],
+          "default": "code",
+          "description": "%layout%"
+        },
+        "pythonLearningVisualizer.language": {
+          "type": "string",
+          "enum": [
+            "de",
+            "en",
+            "auto"
+          ],
+          "default": "de",
+          "description": "%language%"
+        },
+        "pythonLearningVisualizer.maxSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30,
+          "description": "%seconds%"
+        },
+        "pythonLearningVisualizer.maxSnapshotBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 524288,
+          "default": 98304,
+          "description": "%bytes%"
+        },
+        "pythonLearningVisualizer.maxItems": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100,
+          "default": 24,
+          "description": "%items%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && python3 -m unittest discover -s tests && node --test tests/*.test.js",
+    "package": "npm run build && python3 scripts/package.py"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/vscode": "1.95.0",
+    "typescript": "5.9.3"
+  },
+  "activationEvents": [
+    "onLanguage:python"
+  ]
+}

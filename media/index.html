@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}'; style-src {{csp}}; img-src {{csp}}; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Learning Visualizer</title>
+<link rel="stylesheet" href="{{asset:style.css}}">
+<link rel="stylesheet" href="{{asset:logic.css}}">
+</head>
+<body>
+<header class="mast"><div class="brand"><img src="{{asset:icon.svg}}" alt=""><h1>Python Learning Visualizer</h1></div><div class="headActions"><span class="status" id="status" role="status"></span>
+<button id="logicButton" aria-haspopup="dialog" disabled><span data-icon="logic"></span><span data-i="logic"></span><span id="logicCount" hidden></span></button>
+<button id="close" class="icon" data-icon="close" data-tip="close"></button></div></header>
+
+<div id="banner" role="status" hidden></div>
+<div class="topbar"><div class="file"><span data-icon="file"></span><strong id="filename"></strong></div><div class="viewTools"><label id="layoutControl"><span class="srOnly" data-i="layout"></span><select id="layout"><option value="code" data-i="atCode"></option><option value="below" data-i="belowCode"></option><option value="split" data-i="splitView"></option></select></label><button id="guideButton" data-i="guide" aria-haspopup="dialog"></button><button id="options" aria-controls="settings" aria-expanded="false" data-i="tools"></button></div></div>
+<aside id="settings" hidden><nav id="tabs" data-aria="views"><button data-tab="activity" data-i="activity"></button><button data-tab="memory" data-i="memory"></button><button data-tab="explore" data-i="explore"></button></nav><div class="preferences"><label><span data-i="stepSize"></span><select id="mode"><option value="learn" data-i="learnMode"></option><option value="line" data-i="lineMode"></option><option value="detail" data-i="detailMode"></option><option value="overview" data-i="overviewMode"></option></select></label>
+<label><span data-i="language"></span><select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+<label><span data-i="level"></span><select id="level"><option value="beginner" data-i="beginner"></option><option value="advanced" data-i="advanced"></option></select></label>
+<label><span data-i="size"></span><select id="size"><option>13</option><option selected>15</option><option>17</option><option>19</option></select></label>
+<label><input type="checkbox" id="inline"><span data-i="inline"></span></label>
+<label><input type="checkbox" id="flow"><span data-i="flow"></span></label>
+</div></aside>
+<dialog id="guideDialog" aria-labelledby="guideTitle"><h2 id="guideTitle" data-i="guide"></h2><p>Python Learning Visualizer · 2.1.0</p>
+<ol><li><strong data-i="guideInputTitle"></strong><p data-i="guideInput"></p></li>
+<li><strong data-i="guideWalkTitle"></strong><p data-i="guideWalk"></p></li>
+<li><strong data-i="guideCallsTitle"></strong><p data-i="guideCalls"></p></li>
+<li><strong data-i="guideInspectTitle"></strong><p data-i="guideInspect"></p></li>
+<li><strong data-i="logic"></strong><p data-i="guideLogic"></p></li></ol>
+<details><summary data-i="guideListTitle"></summary><p data-i="guideList"></p></details>
+<div class="guideActions"><button id="guideBranch" data-i="guideBranch"></button><button id="guideClose" class="primary" data-i="guideClose"></button></div>
+</dialog>
+<dialog id="logicDialog" aria-labelledby="logicTitle">
+  <header class="logicHead">
+    <h2 id="logicTitle"><span data-icon="logic"></span><span data-i="logic"></span></h2>
+    <button id="logicClose" data-tip="logicClose" data-icon="close" class="icon" autofocus></button>
+  </header>
+  <nav class="logicNav" data-aria="logic">
+    <button id="logicHints" aria-controls="logicInsights" aria-pressed="true"><span data-i="logicHints"></span><span id="logicTotal"></span></button>
+    <button id="logicExpect" aria-controls="logicCheck" aria-pressed="false" data-i="logicExpect"></button>
+  </nav>
+  <div id="logicContent">
+    <div id="logicNotice" hidden></div>
+    <section id="logicInsights">
+      <div class="logicMeta"><span id="logicBasis"></span><span id="logicFile"></span>
+        <div id="logicPaging"><button id="logicPrev" data-tip="logicPrev" data-icon="prev"></button>
+        <span id="logicIndex"></span><button id="logicNext" data-tip="logicNext" data-icon="next"></button></div>
+      </div>
+      <div id="logicFinding" aria-live="polite"></div>
+    </section>
+    <section id="logicCheck" hidden>
+      <h3 data-i="logicQuestion"></h3>
+      <p class="logicSub" data-i="logicCheckIntro"></p>
+      <div id="expectation"></div>
+    </section>
+  </div>
+</dialog>
+<div id="drillBar" hidden><span id="drillPlace"></span><button id="exitDrill" data-i="backLesson"></button></div>
+<div class="workspace atCode besideNote" id="workspace">
+<section class="sourcePane"><header class="paneTitle"><span data-icon="code"></span><h2 data-i="source"></h2><nav id="callPath" data-aria="program" hidden></nav><small id="sourceFile"></small><button id="findLine" type="button" aria-expanded="false" aria-controls="lineTools" data-i="findLine" hidden></button></header>
+<form id="lineTools" hidden>
+  <select id="visitFile" data-aria="visitFile"></select>
+  <label><span data-i="line"></span> <input type="number" step="1" min="1" id="visitLine" required></label>
+  <label id="visitPick" hidden><span data-i="visitPick"></span> <input type="number" step="1" min="1" id="visitNumber" required disabled></label>
+  <button type="submit" id="visitGo" data-i="visitGo"></button>
+  <button type="button" id="visitPrev" class="icon" data-icon="prev" data-tip="visitPrev"></button>
+  <span id="visitCount" role="status"></span>
+  <button type="button" id="visitNext" class="icon" data-icon="next" data-tip="visitNext"></button>
+  <button type="button" id="closeVisits" class="icon" data-icon="close" data-tip="close"></button>
+</form>
+<div class="sourceBody">
+<div id="code" tabindex="0" data-aria="source"></div>
+<div class="noteGutter" aria-hidden="true"><span id="notePointer" hidden></span></div>
+<div id="noteRail"><section class="codePicture" id="lineNote" tabindex="0" data-aria="stepNote"></section></div>
+</div><div class="legend"><span><b>▶</b> <span data-i="current"></span></span><span><b>◦</b> <span data-i="nextLine"></span></span><span id="depth"></span></div></section>
+<div id="split" role="separator" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="70" aria-valuenow="43" tabindex="0" data-aria="resize"></div>
+<section class="inspector"><div class="overviewBar"><div class="micro" data-i="program"></div><nav id="crumbs" data-aria="stack"></nav></div>
+
+<div class="inspectScroll"><button id="backActivity" data-i="backActivity" hidden></button><p id="tabHint" class="tabHint" hidden></p><section id="activity"></section><section id="memory" hidden></section><section id="explore" hidden></section></div></section>
+</div>
+<section class="console"><div class="consoleHead"><h2><span data-icon="terminal"></span><span data-i="console"></span></h2><button class="icon" id="fold" data-icon="fold" data-tip="fold"></button></div><div id="consoleBody"><pre id="output" tabindex="0"></pre></div>
+</section>
+<footer>
+<form id="answerForm" hidden>
+<strong id="waitHeading" data-i="waitHeading"></strong><p id="waitHint"></p>
+<label for="answer" id="prompt"></label><div class="answerRow"><input id="answer" type="text" maxlength="16000" aria-describedby="waitHint" autocomplete="off" spellcheck="false"><button id="submitAnswer" type="submit" class="primary" data-i="send"></button></div>
+</form>
+<p class="srOnly" id="announcement" role="status" aria-atomic="true"></p>
+<div class="timelineHead"><strong id="counter"></strong><span id="position"></span></div><div class="track"><canvas id="marks" height="12" aria-hidden="true"></canvas><input id="timeline" type="range" min="0" max="0" value="0" data-aria="timeline"></div><div class="transport"><div class="player"><button id="first" class="icon" data-icon="first" data-tip="first"></button><button id="prev" class="icon" data-icon="prev" data-tip="prev"></button><button id="play" class="play icon" data-icon="play" data-tip="play"></button><button id="next" class="nextAction" data-tip="next"><span id="nextLabel" data-i="forward"></span><span data-icon="next"></span></button><button id="last" class="icon" data-icon="last" data-tip="last"></button><select id="speed" data-aria="speed"><option value="1400">0.5×</option><option value="700" selected>1×</option><option value="350">2×</option><option value="175">4×</option></select></div><div class="runActions"><button id="restart" data-tip="restart"><span data-icon="restart"></span><span data-i="restart"></span></button><button id="stop" data-tip="stop"><span data-icon="stop"></span><span data-i="stop"></span></button></div></div></footer>
+<script nonce="{{nonce}}" src="{{asset:model.js}}"></script><script nonce="{{nonce}}" src="{{asset:language.js}}"></script><script nonce="{{nonce}}" src="{{asset:lesson.js}}"></script><script nonce="{{nonce}}" src="{{asset:story.js}}"></script><script nonce="{{nonce}}" src="{{asset:path.js}}"></script>
+<script nonce="{{nonce}}" src="{{asset:logic.js}}"></script><script nonce="{{nonce}}" src="{{asset:logic-language.js}}"></script><script nonce="{{nonce}}" src="{{asset:logic-view.js}}"></script>
+<script nonce="{{nonce}}" src="{{asset:travel.js}}"></script>
+<script nonce="{{nonce}}" src="{{asset:source.js}}"></script>
+<script nonce="{{nonce}}" src="{{asset:app.js}}"></script>
+</body></html>

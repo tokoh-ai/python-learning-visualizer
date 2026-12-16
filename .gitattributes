@@ -1,0 +1,6 @@
+# Einheitliche Zeilenenden für Quelltext und reproduzierbare Pakete
+* text=auto eol=lf
+*.png binary
+*.vsix binary
+*.zip binary
+*.pdf binary

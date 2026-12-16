@@ -1,0 +1,53 @@
+# Kompatibilität und bekannte Grenzen
+
+| Umgebung | Stand |
+| --- | --- |
+| Debian 13, Linux x86-64 | Rekorder, Host, Browseroberfläche und installiertes VSIX getestet |
+| CPython 3.11.14, 3.12.14, 3.13.5 und 3.14.0 | Rekordertests für die gemeinsame Python-Syntax ausgeführt |
+| CPython 3.15.0 und 3.15.1 | Rekordertests und 30 Lernprogramme ausgeführt, einschließlich separater Prüfungen für 3.15-Syntax und Datenstrukturen |
+| VS Code 1.100.3, Linux x64 | Installation per CLI und interaktiver Ablauf im echten Extension Host geprüft |
+| macOS / Apple Silicon / Homebrew | Primäre Zielumgebung. Die VSIX enthält plattformunabhängiges JavaScript und Python. Ein Lauf auf echter Apple-Hardware steht aus. |
+| Windows | Plattformpfad für Executable und Prozessbeendigung implementiert. Ein Windows-Test steht aus. |
+| Microsoft-Python-Erweiterung | Anbindung an die dokumentierte API implementiert. Im separaten VS-Code-Testprofil unter Linux war der Python-Interpreter direkt eingestellt. |
+| VS Code im Browser, PyPy, virtuelle Dateisysteme | Für den lokalen Desktop- und CPython-Prozess ist ein reguläres Dateisystem erforderlich. |
+
+## Was die Logikprüfung feststellen kann
+
+Die [Logikprüfung](LOGIK.md) vergleicht ausgewählte Muster im Quellcode mit der konkreten Aufzeichnung. Ein passender Hinweis kann beabsichtigtes Verhalten beschreiben. Fehlende Hinweise bestätigen keine fachliche Korrektheit. Insbesondere Aufgabenstellung, Fachregeln und zulässige Grenzwerte musst du selbst festlegen.
+
+- Die Regeln sind für häufige, gut erkennbare Schreibweisen gedacht. Indirekte Aufrufe, andere Namen für dieselbe Funktion, eigene Operatoren, versteckte Seiteneffekte, einzeilige Blöcke und dynamische Zugriffe können die Zuordnung erschweren. Bei großen Dateien ist der Umfang der Zusatzanalyse begrenzt.
+- Eine **eigene Erwartung** bezieht sich auf den aufgezeichneten Lauf. Bei einem Abbruch bleibt das Gesamtergebnis offen. Die Anzahl der Eingaben umfasst alle beobachteten Fragen mit `input()`. Eine Zeile gilt als erreicht, wenn Python ihren Beginn gemeldet hat. Beispielsweise sagt das noch nichts darüber aus, welcher Teil einer Bedingung tatsächlich ausgewertet wurde.
+- Für die Listenlänge stehen nur vollständig dargestellte Listen am Ende des Hauptprogramms zur Auswahl. Der Vergleich einzelner Werte und Listeneinträge unterstützt vollständige Darstellungen von `int`, endlichen `float`, `str`, `bool` und `None`. Er unterscheidet auch die Typen. Die Eingabefelder für Text sind einzeilig. Bei gekürzten Objekten, erkannten sensiblen Namen oder nicht unterstützten Werten können Optionen fehlen.
+- Die Textsuche dieser Prüfung erfasst die aufgezeichnete Standardausgabe ohne Fragen und Eingabeecho. Sie prüft keine Dateien oder Änderungen in externen Programmen. Eine Prüfung von Aufrufen zählt jeden beobachteten Start der gewählten Funktion im gesamten Lauf. Prüfe bei mehreren unabhängigen Aufrufen auch die einzelnen Argumente.
+
+## Reichweite der Erklärungen
+
+- Der Rekorder erkennt 40 eingebaute Funktionen einschließlich `input` und `print` sowie 56 Methodennamen für bestimmte eingebaute Typen. Die kurzen Erklärungen decken häufige Verwendungen ab. Bei mehr als vier expliziten Argumenten, ausgepackten Argumentlisten oder abweichenden Namen kann die besondere Erklärung fehlen. Hinter einem selbst definierten `split` kann eine ganz andere Aufgabe stecken. Namen allein genügen daher nicht.
+- Bei einem verschachtelten Aufruf zeigt die Karte beobachtete Teile und ihre tatsächlichen Ergebnisse. Bei manchen Aufrufen sind nur der äußere Aufruf oder ein Teil der Zwischenergebnisse sichtbar. So läuft die Anwendung von `len` auf einzelne Elemente in `map(len, werte)` intern in Python. Ein passender Hinweis erklärt das Prinzip. Es werden keine zusätzlichen Aufrufe für die Anzeige erfunden.
+- Auch mehrzeilige Ausdrücke lassen sich bei eindeutiger Position im Code hervorheben. Eine kurze Vorschau kann den Mittelteil auslassen. Fehlende Positionsdaten, sehr lange Zeilen und gekürzte Zustände können die Teilmarkierung einschränken. Die numerische Leiste für Indizes setzt eine bekannte Länge und eine beobachtete Position voraus. Bei veränderlichen Listen kann die Länge während der Berechnung des Index wechseln.
+- Die Suche **Zu Zeile** bevorzugt die zugehörigen Lernschritte und zeigt sonst vorhandene Zeilenereignisse oder weitere Einzelschritte. Ein Treffer ist kein Zähler sämtlicher Python-Operationen. Lange Dateien werden abschnittsweise dargestellt. Eine kleine Datei mit einer großen Schleife kann viel mehr Aufzeichnungsdaten erzeugen als mehrere Tausend einfache Zeilen.
+- Direkte Vergleichsketten mit bis zu acht Vergleichen sind für `if` und `while` besonders aufbereitet. Bei verschachtelten logischen Ausdrücken ist vor allem die Entscheidung des äußeren Tests gesichert. Erklärungen zu frei programmierten Operatoren und Bibliotheksaufrufen können deshalb allgemeiner bleiben.
+
+- Die Aufzeichnung verfolgt den Python-Code des Projekts im Hauptthread. Bei asynchronen Funktionen zeigt sie beobachtete Pausen, Fortsetzungen und Ergebnisse. Eine Pause lässt sich mit der Fortsetzung desselben Funktionsaufrufs verbinden. Die Auswahl der nächsten Aufgabe durch die Ereignisschleife bleibt intern. Auch für zusätzliche Threads, Unterprozesse, dynamisch erzeugten Code und native Erweiterungen gibt es keine vollständige Ablaufdarstellung.
+- Genaue Operandpaare stehen für instrumentierte binäre Rechnungen und einfache Vergleiche zur Verfügung. Bei verketteten Vergleichen, komplexen logischen Werten, Aufrufen in Annotationen, einzelnen Comprehension-Details und internem Bibliothekscode kann eine Zerlegung fehlen. Die normalen Werte, Zeilen, Ausgaben und nachfolgenden Zweige bleiben dort die wichtigsten Anhaltspunkte.
+- Bei direkt aufgerufenen Funktionen und gebundenen Python-Methoden kann der Visualizer Argumente mit den passenden Parametern verbinden. Bei Dekoratoren, indirekten Aufrufen, aufrufbaren Objekten, `*args` und `**kwargs` steht die tatsächlich empfangene Parameterbelegung im Vordergrund. Ein Quellparametername wird nur bei eindeutiger Zuordnung ergänzt. Der Aufruf eines Generators und das spätere Anfordern seiner Werte sind getrennte Vorgänge.
+- Die Pfeile im Kontrollfluss beschreiben die konkrete Aufzeichnung und den AST-Gegenblock der gewählten Entscheidung. Ein vollständiger statischer Graph aller denkbaren Ausführungspfade ist damit nicht gemeint. Neu gestartete Läufe können bei anderer Eingabe andere Pfade nehmen.
+- Zahlenreihen verwenden echte eingebaute `range`-Objekte. Extrem große Grenzen oder Längen außerhalb exakt darstellbarer JavaScript-Ganzzahlen werden nur teilweise visualisiert. Für andere Iteratoren wird keine Länge abgefragt. Durchlaufkarten zeigen einen Ausschnitt der jüngsten beobachteten Durchläufe. Ein ausgeführtes `break` kann durch `finally` überstimmt werden. Das spätere Endereignis dokumentiert das beobachtete Ergebnis.
+- Snapshots begrenzen Zeichenketten, große Zahlen, Variablenanzahl, Stacktiefe und Objektgraphen. `__slots__`, native Speicherbereiche und dynamische Properties bleiben teilweise undurchsichtig. Dunder-Namen und technische Hilfsnamen sind grundsätzlich ausgeblendet. Objektkennungen stützen sich auf die Identität eines lebenden Python-Objekts. Nach dessen Freigabe kann CPython eine Adresse erneut vergeben.
+- Variablenvergleiche betreffen die aufgezeichnete sichtbare Darstellung. Änderungen jenseits der Darstellungsgrenzen können fehlen. Bei Rekursion werden verschiedene lebende Aufrufe getrennt. Die aggregierte Funktionsübersicht gruppiert nach Datei sowie Aufrufer- und Zielnamen.
+- Bei einer erreichten Quellzeile hat Python deren Anweisung noch vor sich. Die Detailansicht enthält außerdem Ereignisse nach Zuweisungen und innerhalb einer Zeile. Mehrere Ereignisse dürfen deshalb dieselbe Zeilennummer haben. Instrumentierung kann zusätzliche Zeilenereignisse an Schleifen- und Zweiggrenzen erzeugen.
+
+## Unterschiede zu einem normalen Terminal
+
+Normales `print`, Textausgaben an `sys.stdout` und `sys.stderr` sowie einzelne `input()`-Antworten sind zeitlich zugeordnet. Direkte native oder binäre Schreibvorgänge, etwa über Dateideskriptoren oder `sys.stdout.buffer`, gelangen in einen begrenzten Prozessdiagnosepuffer. Seine letzten 4.000 Zeichen können beim Abschluss separat erscheinen. Direkte Terminalsteuerung, interaktives `sys.stdin.read()`, Dateiumleitungen und Terminalprogramme sind kein unterstütztes Eingabemodell.
+
+Die Datei läuft als Skript mit `__name__ == "__main__"`. Der Host setzt den Workspace-Ordner als Arbeitsverzeichnis, das Verzeichnis des Skripts ist im Python-Importpfad. Pakete, die einen Start über `python -m paket.modul` voraussetzen, oder Skripte mit zusätzlichen CLI-Argumenten brauchen einen passenden Einstiegspunkt. Der isolierte Python-Start ignoriert unter anderem `PYTHONPATH` und benutzerspezifische Site-Pakete. Projektabhängigkeiten gehören in die gewählte virtuelle Umgebung.
+
+AST-Instrumentierung, Tracing und Ausgabeumleitung verändern Laufzeit, Callbacks und introspektiv sichtbare Details. Programme, die Bytecode, Stack-Inspektion, exaktes Timing, Trace-Hooks oder das Verhalten von Streams prüfen, können anders reagieren. Die Verhaltensvergleiche der Tests gelten für ihre jeweiligen Fälle. Harte Grenzen oder ein Abbruch können ein Programm mitten in einer externen Aktion beenden.
+
+
+Auch ohne festes Schrittlimit können die aktive Laufzeit oder das Datenbudget eine sehr lange Aufzeichnung beenden. Im Status steht dann der tatsächliche Grund. Die Lernansicht lässt jeden vorhandenen Einzelschritt erreichbar. Die Daten innerhalb eines einzelnen Schritts unterliegen weiterhin den konfigurierten Größen- und Tiefengrenzen. Fehlerhinweise erläutern die beobachtete Meldung. Welche Änderung fachlich zur Aufgabe passt, entscheidet der Programmierende.
+
+Rollennamen und Standardwerte werden bei erkannten direkten Aufrufen erklärt. Bei dynamisch gewählten Funktionen oder entpackten Argumentlisten kann die Herkunft eines Parameters offenbleiben. Für komplexe Objektwerte gelten die Darstellungsgrenzen der Aufzeichnung. Anweisungen auf derselben physischen Zeile können sich eine Markierung teilen. Die Ansicht zeigt die beobachteten Werte und Wege dieses Laufs.
+
+Die Erklärung der Ausschnittgrenzen verwendet die eingebauten Typen `str`, `bytes`, `tuple` und `list` mit einfachen ganzzahligen Grenzen. Bei eigenen Klassen kann derselbe Doppelpunkt etwas anderes bedeuten. Hier zeigt die Erweiterung das beobachtete Ergebnis. Die Positionsgrafik veranschaulicht bis zu acht ausgewählte Zeichen. Die übrigen Zeichen zählen weiter zum Ergebnis.

@@ -1,0 +1,99 @@
+/* The review is opt-in. It never replaces the source or adds navigation stops. */
+#logicButton {font-weight:600;white-space:nowrap;font-size:.84em;border:1px solid var(--line);gap:.5em;min-height:2.4em}
+#logicButton:has(#logicCount:not([hidden])) {background:var(--tint);border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal)}
+#logicButton:not(:disabled):hover,.logicLink:hover {background:var(--soft)}
+#logicCount {background:var(--teal);color:var(--bg);font-size:.92em;line-height:1.55;min-width:1.55em;padding-inline:.35em;border-radius:1em;font-variant-numeric:tabular-nums}
+.logicCue {display:flex;max-width:100%;margin-top:.65em;font-size:.86em;gap:.55em;padding:.5em .7em;border-left:3px solid currentColor;background:var(--tint);color:var(--teal);font-weight:600;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.logicCue span:last-child {margin-left:auto}
+.logicCue span:first-child,.logicCue span:last-child {flex-shrink:0}
+#logicDialog {background:var(--bg);color:var(--fg);width:min(40em,94vw);max-width:94vw;max-height:min(90dvh,54em);border-radius:12px;border:1px solid var(--line);box-shadow:0 12px 58px #0003;padding:0;overflow:hidden;font:var(--fs)/1.45 system-ui,sans-serif}
+#logicDialog[open] {display:flex;flex-direction:column}
+#logicDialog::backdrop {background:#0b141a98}
+.logicHead,.logicHead h2,.logicNav,.logicMeta,#logicPaging,.logicPathItem,.logicActions,.expectValues,.expectLinks,.logicExample {display:flex;align-items:center}
+.logicHead {padding:1em 1.3em .6em;gap:1em;justify-content:space-between}
+.logicHead h2 {gap:.6em;font-size:1.23em;font-weight:650;letter-spacing:-.02em}
+.logicHead h2 .ico {color:var(--teal);height:1.25em;width:1.25em}
+.logicNav {gap:.55em;padding:0 1.3em;border-bottom:1px solid var(--line)}
+.logicNav button {gap:.12em;border-radius:0;font-size:.91em;padding:.58em .65em .7em;color:var(--muted);font-weight:560;border-bottom-width:2px;overflow-wrap:anywhere}
+.logicNav button[aria-pressed=true] {border-bottom-color:var(--teal);color:var(--teal)}
+#logicContent {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1.1em 1.4em 1.25em;overflow-wrap:anywhere;min-height:0}
+#logicNotice {padding:.6em .8em;border-left:2px solid var(--orange);background:var(--soft);font-size:.86em;margin-bottom:1em}
+.logicMeta {gap:.45em .82em;flex-wrap:wrap;font-size:.85em;margin-bottom:.7em}
+#logicFile,.logicSub,.logicField span,.expectValues span,.logicExample small {color:var(--muted)}
+#logicFile {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:42%}
+#logicBasis {display:flex;align-items:center;gap:.52em;font-weight:600;color:var(--teal)}
+#logicBasis.code {color:var(--violet)}
+#logicBasis::before {content:"";width:.55em;height:.55em;border-radius:50%;background:currentColor}
+#logicPaging {gap:.62em;margin-left:auto}
+#logicPaging button {padding:.4em;border-color:var(--line)}
+#logicIndex {font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+#logicDialog h3 {font-weight:650;line-height:1.28;letter-spacing:-.015em;font-size:1.23em}
+#logicDialog h4 {font-size:1em;margin:0}
+#logicDialog p {line-height:1.5;margin:.4em 0;font-size:.94em}
+#logicDialog .logicSub {font-size:.85em;margin:.45em 0}
+.logicPath {list-style:none;padding:0 0 0 1.45em;margin:1.05em 0;display:grid;gap:.38em}
+.logicPath li {position:relative;min-width:0}
+.logicPath li:not(:last-child)::after {content:"";position:absolute;top:50%;bottom:calc(-50% - .38em);left:-1em;border-left:1px solid var(--line)}
+.logicPath li::before {content:"";position:absolute;left:calc(-1em - .3em);top:calc(50% - .31em);width:.6em;height:.6em;background:var(--bg);border:1.5px solid var(--teal);border-radius:50%;z-index:1}
+.logicPath li:last-child::before {background:var(--teal)}
+.logicPath .notRun:last-child::before {background:var(--bg);border-color:var(--violet)}
+.logicPathItem {display:grid;grid-template-columns:fit-content(32%) minmax(0,1fr) auto;gap:.75em;width:100%;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--panel);text-align:left;padding:.62em .7em;justify-content:stretch;font-size:.92em}
+button.logicPathItem:hover {border-color:var(--teal);background:var(--tint)}
+.notRun .logicPathItem {border-style:dashed}
+.logicPathWords {min-width:0;display:grid;gap:.12em}
+.logicPathWords strong {font-weight:600}
+.logicPathWords code,.logicExample code {white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:.95em;color:var(--fg);background:transparent}
+.logicPathWords code {color:var(--muted)}
+.logicGo,.logicLine {color:var(--teal)}
+.logicLine {font-size:.9em;font-weight:600;padding-inline:.2em;font-variant-numeric:tabular-nums}
+.notRun .logicLine {color:var(--violet)}
+.logicTip {margin:.8em 0;padding:.6em .85em .65em;background:var(--soft);border-left:3px solid var(--violet)}
+.logicTip strong {color:var(--violet);font-size:.91em}
+#logicDialog .logicTip p {margin:.2em 0;font-size:.91em}
+.logicExample {padding:.45em .7em;margin-top:.5em;background:var(--bg);flex-wrap:wrap;gap:.35em .75em;border-radius:6px}
+.logicExample code {color:var(--teal)}
+.logicActions,.expectLinks {gap:.55em;flex-wrap:wrap;margin-top:.9em}
+.logicLink,#logicDialog .primary {font-weight:600;font-size:.88em;padding:.53em .8em}
+.logicLink {border-color:var(--line)}
+.expectForm,.expectFields,.logicField,.expectPair {display:grid;gap:.8em;min-width:0}
+.expectForm {margin-top:1.1em}
+.expectFields .logicSub {margin:0}
+.logicField {gap:.28em;font-size:.94em}
+.logicField span,.expectValues span {font-size:.9em}
+.logicField select,.logicField input {width:100%;min-width:0;line-height:1.35;min-height:2.45em}
+.logicField select {background:var(--panel)}
+.expectPair {grid-template-columns:1fr 1fr}
+.expectSubmit {justify-self:start}
+.expectResult {margin-top:1.35em;padding:.75em 1em;border-radius:6px;--result:var(--orange);background:color-mix(in srgb,var(--result) 7%,var(--bg));border-left:3px solid var(--result)}
+.expectResult.matches {--result:var(--teal)}
+.expectResult.incomplete {--result:var(--muted)}
+.expectResult h4 {color:var(--result)}
+.expectValues {margin-top:.6em;gap:1.25em;flex-wrap:wrap}
+.expectValues>div {display:grid;gap:.12em}
+.expectValues strong {font-size:1.16em;font-weight:600}
+.logicActual code {white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.expectLinks .logicLink {font-size:.82em;background:var(--bg)}
+.expectLinks .logicLink:hover {border-color:var(--teal)}
+@media(max-width:720px){
+    .mast {flex-wrap:wrap;gap:.42em}
+    .headActions {margin-left:auto;max-width:100%;flex-wrap:wrap}
+    #logicButton {font-size:.8em}
+    .logicHead {padding:.7em .8em .4em}
+    .logicNav {padding:0 .7em;gap:.25em}
+    #logicContent {padding:.8em .9em 1em}
+}
+@media(max-width:465px){
+    #logicDialog {font-size:min(var(--fs),16px)}
+    #logicFile {display:none}
+    .logicPath {padding-left:1.1em}
+    .logicPathItem {padding:.55em;gap:.25em .6em;grid-template-columns:minmax(0,1fr) auto}
+    .logicPathWords {grid-area:2/1/3/3}
+    .logicLine {padding:0}
+    .logicNav button {padding:.58em .38em}
+    .expectValues {gap:.65em}
+    .expectPair:has(#expectType) {grid-template-columns:1fr}
+}
+@media(forced-colors:active){
+    .logicPath li::before,.logicCue,.logicTip,.expectResult {border-color:CanvasText}
+    .logicNav button[aria-pressed=true] {border-bottom-color:Highlight;text-decoration:underline}
+}
